@@ -1,0 +1,1 @@
+{ "name": "grfp-tests", "private": true, "scripts": { "test": "node e2e.js && node e2e_v31.js && node e2e_v32.js && node ui_smoke.js" }, "devDependencies": { "jsdom": "^24.0.0" } }
