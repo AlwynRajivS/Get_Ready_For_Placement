@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Student — Get Ready for Placement</title>
+<link rel="stylesheet" href="css/app.css">
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <div class="logo"><span>G</span> Student</div>
+    <div class="profile"><b id="pName">–</b><span id="pMeta" class="muted"></span></div>
+    <div class="nav-item active" data-page="home">🏠 Home</div>
+    <div class="nav-item" data-page="leaderboard">🏆 Leaderboard</div>
+    <div class="nav-item" data-page="practice">🎯 Practice</div>
+    <div class="nav-item" data-page="progress">📈 My Progress</div>
+    <div class="nav-item" data-page="results">📝 My Results</div>
+    <div class="nav-item" data-page="settings">🔒 Password</div>
+    <div class="sidebar-foot"><div class="nav-item" onclick="logout()">🚪 Logout</div></div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="flex"><button class="menu-btn" onclick="toggleSidebar(true)">☰</button><h2 id="pageTitle">Home</h2></div>
+      <button class="theme-toggle" id="themeToggle">🌙 Dark</button>
+    </div>
+    <div class="content">
+
+      <div class="page active" id="page-home">
+        <div id="annBox"></div>
+        <div class="hero"><h2 id="heroTitle">Today's Assessment</h2><p id="heroSub">Loading…</p></div>
+        <div id="todayList"></div>
+        <div class="grid cols-4 mt">
+          <div class="stat-card"><div class="num" id="hTests">–</div><div class="label">Assessments Done</div></div>
+          <div class="stat-card"><div class="num" id="hMarks">–</div><div class="label">Total Marks</div></div>
+          <div class="stat-card"><div class="num" id="hRank">–</div><div class="label">Overall Rank</div></div>
+          <div class="stat-card"><div class="num" id="hAcc">–</div><div class="label">🎯 Accuracy</div></div>
+          <div class="stat-card"><div class="num" id="hStreak">–</div><div class="label">🔥 Day Streak</div></div>
+          <div class="stat-card"><div class="num" id="hBest">–</div><div class="label">🏅 Best Streak</div></div>
+          <div class="stat-card"><div class="num" id="hDays">–</div><div class="label">📅 Active Days</div></div>
+          <div class="stat-card"><div class="num" id="hCorrect">–</div><div class="label">✅ Correct Answers</div></div>
+        </div>
+        <div class="card mt" id="upCard" style="display:none"><h3>📆 Upcoming</h3><div id="upList"></div></div>
+      </div>
+
+      <div class="page" id="page-practice">
+        <div id="prBody"><div class="empty"><span class="spinner"></span></div></div>
+      </div>
+
+      <div class="page" id="page-leaderboard">
+        <div class="card">
+          <div class="flex-between">
+            <div class="tabs" id="lbTabs">
+              <div class="t active" data-p="day">Today</div><div class="t" data-p="week">This Week</div>
+              <div class="t" data-p="month">This Month</div><div class="t" data-p="year">This Year</div><div class="t" data-p="all">All Time</div>
+            </div>
+            <select id="lbScope" style="width:auto"><option value="CLASS">My Dept &amp; Year</option><option value="ALL">Everyone</option></select>
+          </div>
+          <div class="hint mb" id="lbNote"></div>
+          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Roll No</th><th>Name</th><th>Marks</th><th>Correct / Attended</th><th>Tests</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-progress">
+        <div class="card">
+          <div class="flex-between"><h3 style="margin:0">📅 Activity Calendar</h3>
+            <div class="flex"><button class="btn small outline" id="calPrev">← Prev</button><b id="calLabel"></b><button class="btn small outline" id="calNext">Next →</button></div></div>
+          <div class="cal-grid mt" id="calGrid"></div>
+          <div class="cal-legend"><span><i class="sw"></i>No attempt</span><span><i class="sw sw-1"></i>Attempted</span><span><i class="sw sw-2"></i>All correct</span></div>
+        </div>
+        <div class="card"><h3>📚 Topic-wise Performance</h3><p class="muted small mb">Built from your published results. Work on the red topics first.</p><div id="topicPerf"></div></div>
+      </div>
+
+      <div class="page" id="page-results">
+        <div class="card"><h3>📝 My Results</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Assessment</th><th>Status</th><th>Score</th><th>Correct / Wrong / Skipped</th><th>Violations</th><th></th></tr></thead><tbody id="histBody"></tbody></table></div></div>
+      </div>
+
+      <div class="page" id="page-settings">
+        <div class="card" style="max-width:440px">
+          <h3>🔒 Change Password</h3>
+          <div class="field"><label>Current password</label><div class="pw-wrap"><input type="password" id="oldPass"><button type="button" class="pw-eye" onclick="togglePw('oldPass',this)">👁</button></div></div>
+          <div class="field"><label>New password (min 6 characters)</label><div class="pw-wrap"><input type="password" id="newPass"><button type="button" class="pw-eye" onclick="togglePw('newPass',this)">👁</button></div></div>
+          <div class="field"><label>Confirm new password</label><input type="password" id="newPass2"></div>
+          <button class="btn" id="pwBtn">Update password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- instructions -->
+<div class="modal-bg" id="instrModal"><div class="modal wide">
+  <h3 id="iTitle">Instructions</h3><div id="iBody"></div>
+  <label class="check mt"><input type="checkbox" id="iAgree"> I have read and agree to follow these rules.</label>
+  <div class="modal-actions"><button class="btn ghost" onclick="closeModal('instrModal')">Cancel</button><button class="btn" id="iStart" disabled>Start / Resume</button></div>
+</div></div>
+
+<!-- forced password change -->
+<div class="modal-bg" id="mustModal"><div class="modal">
+  <h3>🔒 Set a new password</h3><p class="muted small mb">You are using the default password. Choose your own to continue.</p>
+  <div class="field"><label>Current (default) password</label><input type="password" id="mOld"></div>
+  <div class="field"><label>New password (min 6 characters)</label><input type="password" id="mNew"></div>
+  <div class="field"><label>Confirm</label><input type="password" id="mNew2"></div>
+  <div id="mMsg" class="msg err hidden"></div>
+  <div class="modal-actions"><button class="btn" id="mBtn">Save password</button></div>
+</div></div>
+
+<!-- result viewer -->
+<div class="modal-bg" id="resModal"><div class="modal xl"><div id="resBody"></div><div class="modal-actions"><button class="btn ghost" onclick="closeModal('resModal')">Close</button></div></div></div>
+
+<!-- EXAM -->
+<div class="exam" id="exam">
+  <div class="exam-top">
+    <div><div class="ttl" id="xTitle"></div><div class="small muted" id="xProg"></div></div>
+    <div class="flex flex-wrap">
+      <span class="small muted" id="xSave"></span>
+      <button class="btn small ghost" id="xFontDn" title="Smaller text">A−</button><button class="btn small ghost" id="xFontUp" title="Larger text">A+</button>
+      <span class="vbadge" id="xViol">Violations 0/3</span>
+      <div class="q-timer hidden" id="xQTimer">0</div>
+      <div class="timer" id="xTimer">--:--</div>
+    </div>
+  </div>
+  <div class="exam-mid">
+    <div class="exam-body"><div class="q-card" id="xCard"></div></div>
+    <aside class="exam-side">
+      <div class="side-h">Question palette</div>
+      <div class="palette" id="xPalette"></div>
+      <div class="legend"><span><i class="lg ans"></i> Answered</span><span><i class="lg"></i> Not answered</span><span><i class="lg rev"></i> Marked for review</span><span><i class="lg cur"></i> Current</span></div>
+      <div class="small mt" id="xCounts"></div>
+      <div class="flex flex-wrap mt"><button class="btn small outline" id="xNextUn">Next unanswered</button><button class="btn small outline" id="xNextMk">Next marked</button></div>
+      <div class="small muted mt">Keys: ← → move · A–D answer · M mark review</div>
+    </aside>
+  </div>
+  <div class="exam-foot">
+    <button class="btn ghost" id="xPrev">← Back</button>
+    <button class="btn ghost" id="xClear">Clear</button>
+    <button class="btn ghost" id="xMark">🚩 Mark for review</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="xNext">Next →</button>
+    <button class="btn success" id="xSubmit">Submit</button>
+  </div>
+  <div class="fs-gate hidden" id="fsGate"><div class="fs-box"><div style="font-size:40px">🖥️</div><h3>Full screen required</h3><p class="muted">Click the button to continue the test in full screen. Your timer is still running.</p><button class="btn" id="fsBtn">Enter full screen &amp; continue</button></div></div>
+</div>
+
+<!-- violation / confirm / done -->
+<div class="modal-bg" id="vModal" style="z-index:400"><div class="modal">
+  <h3 id="vTitle" style="color:var(--err)">⚠ Violation detected</h3>
+  <p id="vMsg" class="mt"></p>
+  <div class="rules" id="vInfo"></div>
+  <div class="modal-actions"><button class="btn" id="vBtn">Return to exam (full screen)</button></div>
+</div></div>
+<div class="modal-bg" id="cModal" style="z-index:400"><div class="modal">
+  <h3>Submit assessment?</h3><p class="mt" id="cMsg"></p>
+  <div class="modal-actions"><button class="btn ghost" id="cNo">Keep working</button><button class="btn success" id="cYes">Yes, submit</button></div>
+</div></div>
+<div class="modal-bg" id="dModal" style="z-index:400"><div class="modal center">
+  <div style="font-size:44px" id="dIcon">✅</div><h3 id="dTitle" class="mt0">Submitted</h3><p class="muted mt" id="dMsg"></p>
+  <div class="modal-actions" style="justify-content:center"><button class="btn" id="dBtn">Back to dashboard</button></div>
+</div></div>
+
+<script src="js/student.js"></script>
+<script src="js/student-practice.js"></script>
+</body>
+</html>
