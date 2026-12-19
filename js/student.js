@@ -215,6 +215,14 @@ function autoAdvance() {                       // time for this question is over
   for (let k = 1; k <= n; k++) { const j = (X.idx + k) % n; if (budgetLeft(X.qs[j]) > 0 && j !== X.idx) { X.idx = j; queueSave(); renderQ(); toast('⏱ Time over for that question — moved on', 'error'); return; } }
   if (X.qs.every(q => budgetLeft(q) <= 0)) finishExam(false); else renderQ();
 }
+/* Submit is enabled only when every question is attended (a question whose own time is over counts as done) */
+function updateSubmit() {
+  const b = $('#xSubmit'); if (!b || !X) return;
+  const left = X.qs.filter(q => !X.ans[q.qid] && !isLocked(q)).length;
+  b.disabled = left > 0;
+  b.title = left > 0 ? 'Answer all questions to enable Submit (' + left + ' left)' : 'Submit your assessment';
+  b.textContent = left > 0 ? 'Submit (' + left + ' left)' : 'Submit';
+}
 function renderQ() {
   const q = X.qs[X.idx], n = X.qs.length;
   X.qStart = Date.now();
@@ -234,6 +242,7 @@ function renderQ() {
   $('#xMark').classList.toggle('active', !!X.marks[q.qid]);
   $('#xPalette').innerHTML = X.qs.map((qq, i) => `<button class="pal ${X.ans[qq.qid] ? 'ans' : ''} ${X.marks[qq.qid] ? 'rev' : ''} ${isLocked(qq) ? 'lock' : ''} ${i === X.idx ? 'cur' : ''}" data-act="goq" data-i="${i}" title="Question ${i + 1}">${i + 1}${X.marks[qq.qid] ? '<b class="flag">🚩</b>' : ''}</button>`).join('');
   $('#xCounts').innerHTML = `<span class="cnt ans">${answered}</span> answered · <span class="cnt">${n - answered}</span> not answered · <span class="cnt rev">${marked}</span> for review`;
+  updateSubmit();
   $('#xCard').parentElement.scrollTop = 0;
 }
 ACTIONS.pick = d => {
@@ -244,6 +253,7 @@ ACTIONS.pick = d => {
   const pb = $$('#xPalette .pal')[X.idx]; if (pb) pb.classList.add('ans');
   $('#xProg').textContent = `Question ${X.idx + 1} of ${X.qs.length} · ${Object.keys(X.ans).length} answered`;
   const answered = Object.keys(X.ans).length; $('#xCounts').innerHTML = `<span class="cnt ans">${answered}</span> answered · <span class="cnt">${X.qs.length - answered}</span> not answered · <span class="cnt rev">${X.qs.filter(x => X.marks[x.qid]).length}</span> for review`;
+  updateSubmit();
 };
 ACTIONS.goq = d => go(+d.i);
 ACTIONS.goqClose = d => { closeModal('cModal'); X.paused = false; X.qStart = Date.now(); go(+d.i); };
@@ -262,6 +272,7 @@ $('#xNextMk').onclick = () => X && jumpTo(q => X.marks[q.qid], 'marked');
 $('#xFontUp').onclick = () => { X.font = Math.min(26, X.font + 2); $('#xCard').style.fontSize = X.font + 'px'; };
 $('#xFontDn').onclick = () => { X.font = Math.max(12, X.font - 2); $('#xCard').style.fontSize = X.font + 'px'; };
 $('#xSubmit').onclick = () => {
+  if (!X || $('#xSubmit').disabled) return toast('Answer all questions before submitting', 'error');
   leaveQ();
   const un = X.qs.map((q, i) => X.ans[q.qid] ? 0 : i + 1).filter(Boolean), mk = X.qs.map((q, i) => X.marks[q.qid] ? i + 1 : 0).filter(Boolean);
   const chips = (arr, cls) => arr.map(i => `<button class="pal ${cls}" data-act="goqClose" data-i="${i - 1}" style="margin:2px">${i}</button>`).join('');
