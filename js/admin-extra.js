@@ -66,7 +66,7 @@ const mailAction = (fn, title, text) => async d => {
   try { const r = await api(fn, T, d.id); toast(r.message, r.success ? 'success' : 'error'); } catch (e) { toast(e.message, 'error'); }
 };
 ACTIONS.annMail = mailAction('adminEmailAnnouncement', 'E-mail announcement', 'Send this announcement by e-mail to the mentors of the matching students (one mail per mentor)?');
-ACTIONS.mailResults = mailAction('adminEmailResults', 'E-mail results', 'E-mail the result and topic-wise breakdown of each student to their mentor? Results must be released first.');
+ACTIONS.mailResults = mailAction('adminEmailResults', 'E-mail results', 'E-mail the marks and impact analysis of each student to their mentor (PDF with question-wise marks attached)? Results must be released first.');
 ACTIONS.mailRemind = mailAction('adminEmailReminder', 'Remind absentees', 'E-mail each mentor the list of their mentees who have not started this assessment?');
 ACTIONS.attUnlock = async d => { try { const r = await api('adminUnlockDevice', T, d.id); toast(r.message, r.success ? 'success' : 'error'); } catch (e) { toast(e.message, 'error'); } };
 ACTIONS.stuPdf = async (d, b) => { setBusy(b, true); try { downloadPdf(await api('adminStudentReportPdf', T, d.id)); } catch (e) { toast(e.message, 'error'); } setBusy(b, false); };
@@ -77,6 +77,9 @@ async function loadAutoMail() {
     const s = await api('adminAutoMailStatus', T);
     $('#amStatus').className = 'msg ' + (s.enabled ? 'ok' : 'warn');
     $('#amStatus').innerHTML = (s.enabled ? '✅ <b>ON</b> — checked every 10 minutes.' : '⚠️ <b>OFF</b> — turn it on so mentors are mailed automatically when tests end.') + (s.quota !== null ? ` <span class="muted">E-mails left today: ${s.quota}</span>` : '');
+    const okV = s.version && /mail-v4/.test(s.version);   /* old deployments return no version */
+    $('#amStatus').innerHTML += '<br>' + (okV ? '<span class="muted">Backend ' + esc(s.version) + ' - "E-mail results" and automatic mails use the same new format.</span>'
+      : '⚠️ <b>Backend is OLD</b> - "E-mail results" still sends the old format. In Apps Script: Deploy → Manage deployments → ✏️ Edit → Version: <b>New version</b> → Deploy.');
   } catch (e) { $('#amStatus').textContent = e.message; }
 }
 const prevSettingsHook = PAGE_HOOKS.settings;
